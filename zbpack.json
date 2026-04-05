@@ -1,0 +1,7 @@
+{
+  "build_command": "pip install -r requirements.txt",
+  "start_command": "streamlit run vibetrader/dashboard.py --server.port=$PORT --server.headless=true --server.address=0.0.0.0",
+  "environment": {
+    "PYTHON_VERSION": "3.12"
+  }
+}
