@@ -1,0 +1,59 @@
+version: "3.9"
+
+services:
+  watchdog:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: python -m vibetrader.watchdog
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config
+    environment:
+      - BINANCE_API_KEY=${BINANCE_API_KEY}
+      - BINANCE_API_SECRET=${BINANCE_API_SECRET}
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json,time; d=json.load(open('/app/data/shared_state.json')); assert time.time()-d.get('watchdog_heartbeat',0)<60"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    restart: unless-stopped
+
+  freqtrade:
+    image: freqtradeorg/freqtrade:stable
+    volumes:
+      - ./vibetrader:/freqtrade/vibetrader
+      - ./config:/freqtrade/config
+      - ./data:/freqtrade/data
+    command: trade --config /freqtrade/config/freqtrade_config.json --strategy ClaudeStrategy
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+    depends_on:
+      watchdog:
+        condition: service_healthy
+    restart: unless-stopped
+
+  streamlit:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: streamlit run vibetrader/dashboard.py --server.port=8501 --server.headless=true
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config
+    restart: unless-stopped
+
+  telegram:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: python -m vibetrader.telegram_commands
+    volumes:
+      - ./data:/app/data
+    environment:
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+    restart: unless-stopped

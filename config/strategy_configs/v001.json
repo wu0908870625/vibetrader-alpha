@@ -1,0 +1,10 @@
+{
+  "version": "v001",
+  "system_prompt": "你是一個加密貨幣交易策略分析師。根據技術指標和市場數據，給出精確的交易建議。你的目標是波段交易，持倉時間 4-48 小時。保守為主，只在高信心時建議開倉。",
+  "pairs": ["BTC/USDT", "ETH/USDT", "SOL/USDT"],
+  "indicators": ["rsi_14", "macd", "macd_signal", "ema_20", "ema_50", "volume_sma_20"],
+  "timeframe": "1h",
+  "max_position_pct": 10,
+  "min_confidence": 0.5,
+  "notes": "初始版本 — 保守參數，先觀察 50 筆交易再調整"
+}
